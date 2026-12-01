@@ -81,9 +81,9 @@ cache use after network failure.
 rates, and verify conversion and original rate/fetch dates; separately verify that
 network failure without cache leaves the app open and shows no conversion.
 
-- [ ] T012 [US3] Implement the local JSON cache in `src/currency_converter/cache.py`; acceptance: cache location follows `plan.md`, writes use a same-directory temporary file and atomic replace, corrupt/unreadable content loads as absent, and canonical field definitions are used for `SavedRateResponse.response_xml`, `SavedRateResponse.fetched_at`, and `SavedRateResponse.rate_date` in `data-model.md`; Spec: US3, FR-014.
-- [ ] T013 [US3] Integrate startup cache loading, successful-response persistence, and typed network-failure outcomes in `src/currency_converter/service.py`; acceptance: only parsed successful responses replace the cache and a network failure returns an explicit cache-offer or no-rates outcome without terminating the application; Spec: US3, FR-012-FR-014.
-- [ ] T014 [US3] Add cache acceptance and no-rates handling in `src/currency_converter/gui.py`; acceptance: the Russian UI identifies saved rate date and fetch date, uses cache only after acceptance with `cached (fetched on <date>)` status, and otherwise shows no result while staying open; Spec: US3, FR-009, FR-012-FR-014.
+- [X] T012 [US3] Implement the local JSON cache in `src/currency_converter/cache.py`; acceptance: cache location follows `plan.md`, writes use a same-directory temporary file and atomic replace, corrupt/unreadable content loads as absent, and canonical field definitions are used for `SavedRateResponse.response_xml`, `SavedRateResponse.fetched_at`, and `SavedRateResponse.rate_date` in `data-model.md`; Spec: US3, FR-014.
+- [X] T013 [US3] Integrate startup cache loading, successful-response persistence, and typed network-failure outcomes in `src/currency_converter/service.py`; acceptance: only parsed successful responses replace the cache and a network failure returns an explicit cache-offer or no-rates outcome without terminating the application; Spec: US3, FR-012-FR-014.
+- [X] T014 [US3] Add cache acceptance and no-rates handling in `src/currency_converter/gui.py`; acceptance: the Russian UI identifies saved rate date and fetch date, uses cache only after acceptance with `cached (fetched on <date>)` status, and otherwise shows no result while staying open; Spec: US3, FR-009, FR-012-FR-014.
 
 ### User Story 4 — Choose a date and understand fallbacks (P2)
 

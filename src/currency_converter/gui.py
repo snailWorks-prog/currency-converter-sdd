@@ -14,12 +14,15 @@ from currency_converter.models import (
     ConversionRequest,
     NetworkError,
     RateTable,
+    SavedRateResponse,
     UnusableSourceError,
     ValidationError,
 )
 from currency_converter.service import (
+    CacheOfferOutcome,
     CurrencyConverterService,
     ErrorOutcome,
+    NoRatesOutcome,
     ServiceOutcome,
     SuccessOutcome,
 )
@@ -74,6 +77,8 @@ class CurrencyConverterApp:
         self.service = service or CurrencyConverterService()
         self._is_loading = False
         self._destroyed = False
+        self._pending_cache_request: ConversionRequest | None = None
+        self._pending_cache_saved: SavedRateResponse | None = None
 
         self.root.title("Конвертер валют — БНМ")
         self.root.resizable(False, False)
@@ -92,7 +97,7 @@ class CurrencyConverterApp:
         self.message_var = tk.StringVar(value="")
 
         self._build_ui()
-        self._populate_currencies(None)
+        self._init_currency_choices()
         self._bind_events()
         self._update_convert_button_state()
         self._load_initial_currencies()
@@ -152,18 +157,44 @@ class CurrencyConverterApp:
         self.message_label = ttk.Label(
             main_frame,
             textvariable=self.message_var,
-            wraplength=380,
+            wraplength=400,
             justify="left",
         )
         self.message_label.grid(row=5, column=0, columnspan=2, sticky="w", pady=(10, 0))
 
+        self.cache_offer_frame = ttk.Frame(main_frame)
+        self.accept_cache_button = ttk.Button(
+            self.cache_offer_frame,
+            text="Использовать сохранённые курсы",
+            command=self._on_accept_cache,
+        )
+        self.accept_cache_button.pack(side="left", padx=(0, 8))
+        self.decline_cache_button = ttk.Button(
+            self.cache_offer_frame,
+            text="Отмена",
+            command=self._on_decline_cache,
+        )
+        self.decline_cache_button.pack(side="left")
+
         self.status_label = ttk.Label(
             main_frame,
             textvariable=self.status_var,
-            wraplength=380,
+            wraplength=400,
             justify="left",
         )
-        self.status_label.grid(row=6, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        self.status_label.grid(row=7, column=0, columnspan=2, sticky="w", pady=(6, 0))
+
+    def _init_currency_choices(self) -> None:
+        cached = self.service.load_cached_rate_table()
+        if cached is not None:
+            saved, cached_table = cached
+            self._populate_currencies(cached_table)
+            self.status_var.set(
+                f"Загружен сохранённый список валют (дата курсов: "
+                f"{saved.rate_date.strftime('%d.%m.%Y')}). Проверка актуальных курсов..."
+            )
+        else:
+            self._populate_currencies(None)
 
     def _bind_events(self) -> None:
         self.amount_var.trace_add("write", lambda *_: self._update_convert_button_state())
@@ -209,6 +240,16 @@ class CurrencyConverterApp:
         self.result_source_var.set("—")
         self.result_status_var.set("—")
 
+    def _show_cache_offer(self, request: ConversionRequest, outcome: CacheOfferOutcome) -> None:
+        self._pending_cache_request = request
+        self._pending_cache_saved = outcome.saved
+        self.cache_offer_frame.grid(row=6, column=0, columnspan=2, sticky="w", pady=(8, 0))
+
+    def _hide_cache_offer(self) -> None:
+        self._pending_cache_request = None
+        self._pending_cache_saved = None
+        self.cache_offer_frame.grid_remove()
+
     def _load_initial_currencies(self) -> None:
         def worker() -> None:
             try:
@@ -235,11 +276,23 @@ class CurrencyConverterApp:
         )
 
     def _on_initial_load_failed(self, error_text: str) -> None:
-        self.status_var.set(f"Не удалось загрузить курсы при запуске: {error_text}")
+        cached = self.service.load_cached_rate_table()
+        if cached is not None:
+            saved, _ = cached
+            self.status_var.set(
+                f"Нет связи с БНМ. Доступны сохранённые курсы на "
+                f"{saved.rate_date.strftime('%d.%m.%Y')}."
+            )
+        else:
+            self.status_var.set(
+                f"Не удалось загрузить курсы при запуске ({error_text}). Сохранённые курсы отсутствуют."
+            )
 
     def _on_convert_clicked(self) -> None:
         if self._is_loading:
             return
+
+        self._hide_cache_offer()
 
         try:
             amount = parse_amount(self.amount_var.get())
@@ -275,6 +328,21 @@ class CurrencyConverterApp:
 
         threading.Thread(target=worker, daemon=True).start()
 
+    def _display_success(self, request: ConversionRequest, outcome: SuccessOutcome) -> None:
+        self._populate_currencies(outcome.rate_table)
+        res = outcome.result
+        self.result_amount_var.set(f"{format_amount(res.amount)} {request.to_code}")
+        self.result_rate_var.set(
+            f"1 {request.from_code} = {format_effective_rate(res.rate)} {request.to_code}"
+        )
+        self.result_date_var.set(res.rate_date.strftime("%d.%m.%Y"))
+        self.result_source_var.set(outcome.source)
+        self.result_status_var.set(res.status)
+
+        notes = [part for part in (outcome.explanation, outcome.weekend_note) if part]
+        self.message_var.set("\n".join(notes))
+        self.status_var.set("Конвертация выполнена успешно.")
+
     def _on_conversion_finished(
         self,
         request: ConversionRequest,
@@ -284,21 +352,38 @@ class CurrencyConverterApp:
         self._update_convert_button_state()
 
         if isinstance(outcome, SuccessOutcome):
-            self._populate_currencies(outcome.rate_table)
-            res = outcome.result
-            self.result_amount_var.set(f"{format_amount(res.amount)} {request.to_code}")
-            self.result_rate_var.set(
-                f"1 {request.from_code} = {format_effective_rate(res.rate)} {request.to_code}"
-            )
-            self.result_date_var.set(res.rate_date.strftime("%d.%m.%Y"))
-            self.result_source_var.set(outcome.source)
-            self.result_status_var.set(res.status)
-            self.message_var.set(outcome.explanation or "")
-            self.status_var.set("Конвертация выполнена успешно.")
+            self._hide_cache_offer()
+            self._display_success(request, outcome)
+        elif isinstance(outcome, CacheOfferOutcome):
+            self._clear_result()
+            self.message_var.set(outcome.message)
+            self.status_var.set("Ожидание решения по использованию сохранённых курсов.")
+            self._show_cache_offer(request, outcome)
+        elif isinstance(outcome, NoRatesOutcome):
+            self._hide_cache_offer()
+            self._clear_result()
+            self.message_var.set(outcome.message)
+            self.status_var.set("Курсы недоступны.")
         elif isinstance(outcome, ErrorOutcome):
+            self._hide_cache_offer()
             self._clear_result()
             self.message_var.set(outcome.message)
             self.status_var.set("Операция не выполнена.")
+
+    def _on_accept_cache(self) -> None:
+        request = self._pending_cache_request
+        saved = self._pending_cache_saved
+        self._hide_cache_offer()
+        if request is None:
+            return
+        outcome = self.service.convert_with_cache(request, saved=saved)
+        self._on_conversion_finished(request, outcome)
+
+    def _on_decline_cache(self) -> None:
+        self._hide_cache_offer()
+        self._clear_result()
+        self.message_var.set("Использование сохранённых курсов отклонено. Конвертация не выполнена.")
+        self.status_var.set("Конвертация отменена.")
 
 
 def run_app() -> None:
