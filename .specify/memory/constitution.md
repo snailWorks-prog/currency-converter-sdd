@@ -1,14 +1,3 @@
-<!--
-Sync Impact Report
-Version change: not established -> 1.0.0
-Modified principles: none; this establishes the initial project principles.
-Added sections: Product and Data Constraints, Development Workflow.
-Populated sections: Core Principles (8 principles), Governance.
-Removed sections: none.
-Follow-up TODO: confirm the original ratification date and replace
-  TODO(RATIFICATION_DATE).
--->
-
 # Currency Converter Constitution
 
 ## Core Principles
