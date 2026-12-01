@@ -144,7 +144,10 @@ dependency.
 3. **Test stage**: Branch from the merged implementation, add pytest configuration,
    dev dependency, fixtures, and offline tests. Document and run `python -m pytest`;
    merge through a separate Pull Request.
-4. **Human report**: The human author writes `REPORT.md` at the end; it is not generated
+4. **Final acceptance stage**: After the test stage is merged, use the separate
+   `docs/final-acceptance` branch for the manual acceptance walkthrough and record its
+   results in `quickstart.md`; merge through a Pull Request.
+5. **Human report**: The human author writes `REPORT.md` at the end; it is not generated
    by implementation or test work.
 
 ## Post-Design Constitution Check

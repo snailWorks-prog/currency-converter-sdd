@@ -10,8 +10,8 @@
   application only: no tests, no pytest configuration, and no development dependency.
 - **Phase 2 — Test stage**: branch `test/unit-tests`, created only after Phase 1 is
   merged. Add pytest setup, fixtures, offline unit tests, and the test command.
-- **Phase 3 — Final polish**: after Phase 2 is merged, run and record the manual
-  acceptance walkthroughs.
+- **Phase 3 — Final polish**: branch `docs/final-acceptance`, created after Phase 2
+  is merged. Run and record the manual acceptance walkthroughs.
 - Each phase is delivered on its named branch and merged into `main` only through a
   Pull Request. Commit specification artifacts before beginning implementation.
 - **Antigravity MUST implement Phase 1 only, then stop. Do not start Phase 2 or Phase 3
@@ -110,7 +110,7 @@ merged. Do not change the stage order or use the real BNM network in tests.
 
 ### Test Infrastructure
 
-- [ ] T018 [P] Configure the `src` import path in `pytest.ini`; acceptance: `python -m pytest` discovers tests and imports `currency_converter` from `src`; Spec: FR-015.
+- [ ] T018 [P] Configure the `src` import path in `pytest.ini`; acceptance: `pytest.ini` configures imports from `src`; after T022 creates test modules, `python -m pytest --collect-only` discovers tests and imports `currency_converter` from `src`; Spec: FR-015.
 - [ ] T019 [P] Declare pytest as the only development dependency in `requirements-dev.txt`; acceptance: installing this file provides pytest and does not add a runtime dependency; Spec: FR-015.
 - [ ] T020 [P] Add shared offline fixtures/helpers in `tests/conftest.py`; acceptance: tests can construct isolated temporary cache paths and fake providers without making live network calls; Spec: FR-015.
 - [ ] T021 [P] Copy `docs/samples/bnm-weekday.xml`, `docs/samples/bnm-weekend.xml`, and `docs/samples/bnm-holiday.xml` to `tests/fixtures/bnm-weekday.xml`, `tests/fixtures/bnm-weekend.xml`, and `tests/fixtures/bnm-holiday.xml`; acceptance: all three local fixtures match their source samples and are available without network access; Spec: US1, US4, FR-004-FR-005, FR-010.
@@ -121,7 +121,7 @@ merged. Do not change the stage order or use the real BNM network in tests.
 reverse, same-currency, MDL, cross-rate, nominal, date, and rounding behavior.
 
 - [ ] T022 [P] [US1] Cover valid and unusable XML in `tests/test_parser.py`; acceptance: weekday, weekend, and holiday fixtures parse, while synthetic empty, malformed, missing-date, no-root, no-Valute, and unusable-entry XML raise the specified typed errors; Spec: US1, FR-004-FR-005, FR-010.
-- [ ] T023 [P] [US1] Cover conversion arithmetic in `tests/test_converter.py`; acceptance: offline cases verify both directions within 0.01, same currency, MDL as source and target, foreign cross-rates, `Nominal != 1`, and half-up rounding; Spec: US1, FR-005, FR-007-FR-008, SC-003.
+- [ ] T023 [P] [US1] Cover conversion arithmetic in `tests/test_converter.py`; acceptance: offline cases verify round trips using the first conversion's displayed two-decimal result for 10.00, 123.45, and 10,000.00 across MDL↔EUR and EUR↔USD within 0.01, plus same currency, MDL as source and target, foreign cross-rates, `Nominal != 1`, and half-up rounding; Spec: US1, FR-005, FR-007-FR-008, SC-003.
 
 ### User Story 2 — Amount validation tests (P1)
 
@@ -147,7 +147,7 @@ behavior.
 
 - [ ] T028 [US4] Cover date validation in `tests/test_validation.py`; acceptance: valid real dates no later than “today” resolved by the rule in `spec.md` Assumptions pass and malformed, impossible, and later dates fail; Spec: US4, FR-002.
 - [ ] T029 [US4] Cover provider HTTP errors in `tests/test_provider.py`; acceptance: mocked HTTP 404 and other HTTP errors become typed unusable-response outcomes without opening a real connection; Spec: US4, FR-004, FR-011.
-- [ ] T030 [US4] Cover fallback sequencing in `tests/test_service.py`; acceptance: fake responses verify descending search up to 10 earlier calendar days for 404, empty, malformed, missing-date, and no-Valute cases, weekend/holiday response date and note, fallback status, and cache/no-rates outcome when exhausted; Spec: US4, FR-009-FR-013, SC-005, SC-007.
+- [ ] T030 [US4] Cover fallback sequencing in `tests/test_service.py`; acceptance: fake responses verify descending search up to 10 earlier calendar days for 404, empty, malformed, missing or invalid Date, no-Valute, and Valute-with-no-usable-entry cases, weekend/holiday response date and note, fallback status, and cache/no-rates outcome when exhausted; Spec: US4, FR-009-FR-013, SC-005, SC-007.
 
 ### Test-Stage Documentation
 
@@ -158,16 +158,16 @@ then deliver the test branch through its own Pull Request.
 
 ---
 
-## Phase 3: Final Polish — after Phase 2 merge
+## Phase 3: Final Polish — `docs/final-acceptance` (after Phase 2 merge)
 
 **Goal**: Manually verify the full acceptance surface and record outcomes in the
 quickstart walkthrough. This phase is not part of Phase 1 execution.
 
 ### Manual Acceptance
 
-- [ ] T032 Run the live conversion walkthrough and record results in `specs/001-currency-converter/quickstart.md`; acceptance: SC-001 and SC-003-SC-005 pass for bidirectional conversion, same currency, MDL source/target, cross-rates, comma decimals, non-unit Nominal, very small and maximum amounts, and every invalid input in `spec.md`; Spec: US1-US2, SC-001, SC-003-SC-005.
+- [ ] T032 Run the live conversion walkthrough and record results in `specs/001-currency-converter/quickstart.md`; acceptance: SC-001 and SC-003-SC-005 pass for round trips using the displayed two-decimal result with 10.00, 123.45, and 10,000.00 across MDL↔EUR and EUR↔USD, plus same currency, MDL source/target, cross-rates, comma decimals, non-unit Nominal, very small and maximum amounts, and every invalid input in `spec.md`; Spec: US1-US2, SC-001, SC-003-SC-005.
 - [ ] T033 Run offline/cache walkthroughs and record results in `specs/001-currency-converter/quickstart.md`; acceptance: SC-002 and SC-006 pass with and without cache after restart, and network loss never closes the application; Spec: US3, SC-002, SC-006.
-- [ ] T034 Run date/source edge-case walkthroughs and record results in `specs/001-currency-converter/quickstart.md`; acceptance: SC-007 passes and weekend, holiday, HTTP 404, empty, malformed, missing-date, no-Valute, invalid-date, and exhausted-fallback scenarios match `spec.md`; Spec: US4, SC-005, SC-007.
+- [ ] T034 Run date/source edge-case walkthroughs and record results in `specs/001-currency-converter/quickstart.md`; acceptance: SC-007 passes and weekend, holiday, HTTP 404, empty, malformed, missing-date, invalid-date, no-Valute, Valute-with-no-usable-entry, and exhausted-fallback scenarios match `spec.md`; Spec: US4, SC-005, SC-007.
 
 ---
 

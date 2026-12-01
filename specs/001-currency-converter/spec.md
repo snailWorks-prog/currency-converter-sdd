@@ -162,8 +162,9 @@ messages.
   console-only interface, and MUST present all interface labels, instructions, and
   user-facing messages in Russian.
 - **FR-002**: The form MUST provide an amount input, source and target currency
-  selectors, a rate-date selector, and a Convert action. The date MUST default to
-  “today” as defined in Assumptions, and dates after it MUST NOT be selectable.
+  selectors, and a Convert action. The requested rate date MUST default to “today” as
+  defined in Assumptions. In P1, the application uses that date implicitly; in P2, the
+  form MUST provide a rate-date selector and dates after “today” MUST NOT be selectable.
 - **FR-003**: Convert MUST remain disabled until the amount is non-empty and both
   currencies are selected.
 - **FR-004**: The application MUST obtain official rates from the National Bank of
@@ -243,12 +244,14 @@ messages.
 
 ### Measurable Outcomes
 
-- **SC-001**: On a normal network connection, users see a valid conversion and its
-  provenance within 3 seconds.
+- **SC-001**: Measured from the Convert action to the rendered result, users see a valid
+  conversion and its provenance within 3 seconds when the BNM request round-trip is at
+  most 1 second and the requested date returns usable data on the first request.
 - **SC-002**: Disabling the network does not close or crash the application; users with
   a saved response can accept and use it after restarting the application offline.
-- **SC-003**: For typical test amounts and supported currency pairs, converting from A
-  to B and then back from B to A returns an amount within 0.01 of the original.
+- **SC-003**: For each amount (10.00, 123.45, and 10,000.00) and currency pair
+  (MDL↔EUR and EUR↔USD), converting from A to B and then converting the displayed
+  two-decimal result from B back to A returns an amount within 0.01 of the original.
 - **SC-004**: Every specified invalid input yields a clear Russian-language error and
   no conversion result.
 - **SC-005**: Every displayed conversion identifies its amount, rate date, source, and
