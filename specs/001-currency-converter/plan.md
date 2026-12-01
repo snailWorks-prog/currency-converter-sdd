@@ -46,7 +46,8 @@ responsive during slow or repeated fallback requests.
 additional rate sources. Use Decimal throughout money calculations and
 `ROUND_HALF_UP` for the two-place result. Keep the requested User-Agent
 `Mozilla/5.0`. HTTP errors and unusable XML trigger the bounded date fallback;
-transport/network failures offer the cache immediately. Future dates are rejected.
+transport/network failures offer the cache immediately. Future dates are rejected
+using the “today” resolution rule in `spec.md` Assumptions.
 The tests stage must remain separate from and follow the merged implementation stage.
 
 **Scale/Scope**: One local user, one window, one last-successful-response cache, and

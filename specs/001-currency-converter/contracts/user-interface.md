@@ -10,14 +10,18 @@ The main form contains:
 
 - an amount field accepting a positive decimal value with either `.` or `,`;
 - source and target currency selectors, including MDL;
-- a rate-date `ttk.Entry` in `DD.MM.YYYY` format, initially today's Chisinau date;
+- a rate-date `ttk.Entry` in `DD.MM.YYYY` format, initially “today” as defined
+  below;
 - a Convert button, disabled until amount and both currency selections are present,
   and while a request is active;
 - a message/result area.
 
+“Today” is the current date in the `Europe/Chisinau` time zone when zoneinfo data for
+it is available in the standard library environment; otherwise, it is the operating
+system's current local date. Do not add `tzdata` or any third-party dependency.
 Invalid amount/date input is explained in Russian and produces no conversion. A date
-after today is rejected. An amount accepts neither grouping punctuation nor a value
-with both decimal separator forms.
+after this resolved “today” is rejected. An amount accepts neither grouping
+punctuation nor a value with both decimal separator forms.
 
 ## Conversion Result
 

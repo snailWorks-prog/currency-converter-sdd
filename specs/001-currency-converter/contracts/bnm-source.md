@@ -32,7 +32,10 @@ date with an inferred business date.
   entries are excluded.
 - Transport/network failures are distinct from HTTP errors. They cause the service to
   offer the last successful cache immediately rather than starting date fallback.
-- No request is made for a date later than today in Chisinau.
+- No request is made for a date later than “today,” resolved as the current date in
+  the `Europe/Chisinau` time zone when zoneinfo data for it is available in the
+  standard library environment; otherwise, use the operating system's current local
+  date. Do not add `tzdata` or any third-party dependency.
 
 ## Fallback and Cache Effects
 

@@ -116,8 +116,8 @@ messages.
 
 **Acceptance Scenarios**:
 
-1. **Given** the date control, **When** I open it, **Then** it defaults to today's
-   date in Chisinau and does not allow dates after today.
+1. **Given** the date control, **When** I open it, **Then** it defaults to “today”
+   as defined in Assumptions and does not allow dates after today.
 2. **Given** the selected date returns usable BNM data, including a weekend or
    holiday response, **When** I convert, **Then** the displayed rate date is the
    response's `Date` value, not a date inferred from when rates apply.
@@ -163,7 +163,7 @@ messages.
   user-facing messages in Russian.
 - **FR-002**: The form MUST provide an amount input, source and target currency
   selectors, a rate-date selector, and a Convert action. The date MUST default to
-  today's Chisinau calendar date and future dates MUST NOT be selectable.
+  “today” as defined in Assumptions, and dates after it MUST NOT be selectable.
 - **FR-003**: Convert MUST remain disabled until the amount is non-empty and both
   currencies are selected.
 - **FR-004**: The application MUST obtain official rates from the National Bank of
@@ -263,8 +263,10 @@ messages.
 
 ## Assumptions
 
-- “Today” and future-date limits use the calendar date in Chisinau, aligning the
-  selected date with BNM's publication context.
+- “Today” is the current date in the `Europe/Chisinau` time zone when zoneinfo data
+  for it is available in the standard library environment; otherwise, it is the
+  operating system's current local date. Do not add `tzdata` or any third-party
+  dependency. Future-date limits use this resolved “today”.
 - The maximum accepted amount is 999,999,999,999.99 in the selected source currency;
   this makes “absurdly large” testable while permitting large ordinary conversions.
 - A positive amount remains valid when the converted result rounds to 0.00.

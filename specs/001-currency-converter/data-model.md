@@ -37,7 +37,7 @@ Represents the user's submitted request.
 | `amount` | `Decimal` | Finite; greater than zero; no more than `999999999999.99`. |
 | `from_code` | `str` | Selected source currency code, including MDL. |
 | `to_code` | `str` | Selected target currency code, including MDL. |
-| `requested_date` | `date` | Valid Chisinau calendar date; cannot be in the future. |
+| `requested_date` | `date` | Valid date no later than “today,” resolved as specified in `spec.md` Assumptions. |
 
 The user-facing parser accepts exactly one decimal separator (`.` or `,`), no grouping
 separator, and rejects text containing both separator forms.
