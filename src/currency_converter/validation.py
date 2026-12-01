@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 import re
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from currency_converter.models import MAX_AMOUNT, ValidationError
 
 _AMOUNT_PATTERN = re.compile(r"^(?:\d+(?:[.,]\d+)?|[.,]\d+)$")
+_DATE_PATTERN = re.compile(r"^\d{2}\.\d{2}\.\d{4}$")
 _SPECIAL_NONFINITE = {
     "nan",
     "+nan",
@@ -22,6 +25,20 @@ _SPECIAL_NONFINITE = {
     "+infinity",
     "-infinity",
 }
+
+
+def get_now() -> datetime:
+    """Return current timezone-aware datetime in Europe/Chisinau or OS local zone."""
+    try:
+        tz = ZoneInfo("Europe/Chisinau")
+        return datetime.now(tz)
+    except ZoneInfoNotFoundError:
+        return datetime.now().astimezone()
+
+
+def get_today() -> date:
+    """Resolve 'today' in Europe/Chisinau if zoneinfo data exists, else OS local date."""
+    return get_now().date()
 
 
 def parse_amount(raw_text: str) -> Decimal:
@@ -73,3 +90,29 @@ def parse_amount(raw_text: str) -> Decimal:
         raise ValidationError("Сумма не должна превышать 999 999 999 999,99.")
 
     return amount
+
+
+def parse_requested_date(raw_text: str, today: date | None = None) -> date:
+    """Parse a DD.MM.YYYY date string and reject dates after resolved today."""
+    if not isinstance(raw_text, str):
+        raise ValidationError("Введите дату курса в формате ДД.ММ.ГГГГ.")
+
+    text = raw_text.strip()
+    if not text:
+        raise ValidationError("Введите дату курса в формате ДД.ММ.ГГГГ.")
+
+    if not _DATE_PATTERN.fullmatch(text):
+        raise ValidationError("Некорректный формат даты. Используйте ДД.ММ.ГГГГ.")
+
+    try:
+        parsed_date = datetime.strptime(text, "%d.%m.%Y").date()
+    except ValueError as exc:
+        raise ValidationError("Указана несуществующая календарная дата.") from exc
+
+    resolved_today = today if today is not None else get_today()
+    if parsed_date > resolved_today:
+        raise ValidationError(
+            f"Дата не может быть позже сегодняшней ({resolved_today.strftime('%d.%m.%Y')})."
+        )
+
+    return parsed_date

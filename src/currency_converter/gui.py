@@ -26,7 +26,7 @@ from currency_converter.service import (
     ServiceOutcome,
     SuccessOutcome,
 )
-from currency_converter.validation import parse_amount
+from currency_converter.validation import parse_amount, parse_requested_date
 
 _DEFAULT_CURRENCIES: list[tuple[str, str]] = [
     (BASE_CURRENCY, BASE_CURRENCY_NAME),
@@ -87,6 +87,8 @@ class CurrencyConverterApp:
         self.amount_var = tk.StringVar(value="")
         self.from_var = tk.StringVar(value="")
         self.to_var = tk.StringVar(value="")
+        self.date_var = tk.StringVar(value=self.service.today().strftime("%d.%m.%Y"))
+        self.date_hint_var = tk.StringVar(value="")
 
         self.status_var = tk.StringVar(value="Загрузка списка валют БНМ...")
         self.result_amount_var = tk.StringVar(value="—")
@@ -128,15 +130,29 @@ class CurrencyConverterApp:
         )
         self.to_combo.grid(row=2, column=1, sticky="ew", pady=(0, 8), padx=(12, 0))
 
+        ttk.Label(main_frame, text="Дата курса (ДД.ММ.ГГГГ):").grid(
+            row=3, column=0, sticky="w", pady=(0, 4)
+        )
+        self.date_entry = ttk.Entry(main_frame, textvariable=self.date_var, width=32)
+        self.date_entry.grid(row=3, column=1, sticky="ew", pady=(0, 4), padx=(12, 0))
+
+        self.date_hint_label = ttk.Label(
+            main_frame,
+            textvariable=self.date_hint_var,
+            wraplength=400,
+            justify="left",
+        )
+        self.date_hint_label.grid(row=4, column=0, columnspan=2, sticky="w", pady=(0, 6))
+
         self.convert_button = ttk.Button(
             main_frame,
             text="Конвертировать",
             command=self._on_convert_clicked,
         )
-        self.convert_button.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(4, 12))
+        self.convert_button.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(4, 12))
 
         result_frame = ttk.LabelFrame(main_frame, text="Результат", padding=12)
-        result_frame.grid(row=4, column=0, columnspan=2, sticky="ew")
+        result_frame.grid(row=6, column=0, columnspan=2, sticky="ew")
         result_frame.columnconfigure(1, weight=1)
 
         rows = [
@@ -160,7 +176,7 @@ class CurrencyConverterApp:
             wraplength=400,
             justify="left",
         )
-        self.message_label.grid(row=5, column=0, columnspan=2, sticky="w", pady=(10, 0))
+        self.message_label.grid(row=7, column=0, columnspan=2, sticky="w", pady=(10, 0))
 
         self.cache_offer_frame = ttk.Frame(main_frame)
         self.accept_cache_button = ttk.Button(
@@ -182,7 +198,7 @@ class CurrencyConverterApp:
             wraplength=400,
             justify="left",
         )
-        self.status_label.grid(row=7, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        self.status_label.grid(row=9, column=0, columnspan=2, sticky="w", pady=(6, 0))
 
     def _init_currency_choices(self) -> None:
         cached = self.service.load_cached_rate_table()
@@ -200,6 +216,7 @@ class CurrencyConverterApp:
         self.amount_var.trace_add("write", lambda *_: self._update_convert_button_state())
         self.from_var.trace_add("write", lambda *_: self._update_convert_button_state())
         self.to_var.trace_add("write", lambda *_: self._update_convert_button_state())
+        self.date_var.trace_add("write", lambda *_: self._on_date_edited())
         self.root.bind("<Return>", lambda _event: self._on_enter_pressed())
 
     def _on_close(self) -> None:
@@ -209,6 +226,14 @@ class CurrencyConverterApp:
     def _on_enter_pressed(self) -> None:
         if str(self.convert_button["state"]) != "disabled":
             self._on_convert_clicked()
+
+    def _on_date_edited(self) -> None:
+        try:
+            parse_requested_date(self.date_var.get(), today=self.service.today())
+        except ValidationError as exc:
+            self.date_hint_var.set(str(exc))
+        else:
+            self.date_hint_var.set("")
 
     def _populate_currencies(self, rate_table: RateTable | None) -> None:
         options = _build_currency_options(rate_table)
@@ -243,7 +268,7 @@ class CurrencyConverterApp:
     def _show_cache_offer(self, request: ConversionRequest, outcome: CacheOfferOutcome) -> None:
         self._pending_cache_request = request
         self._pending_cache_saved = outcome.saved
-        self.cache_offer_frame.grid(row=6, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        self.cache_offer_frame.grid(row=8, column=0, columnspan=2, sticky="w", pady=(8, 0))
 
     def _hide_cache_offer(self) -> None:
         self._pending_cache_request = None
@@ -254,10 +279,11 @@ class CurrencyConverterApp:
         def worker() -> None:
             try:
                 table = self.service.fetch_rates()
-            except (NetworkError, UnusableSourceError, BnmParseError) as exc:
-                self._dispatch_to_ui(lambda: self._on_initial_load_failed(str(exc)))
+            except (NetworkError, UnusableSourceError, BnmParseError, OSError) as exc:
+                error_msg = str(exc)
+                self._dispatch_to_ui(lambda msg=error_msg: self._on_initial_load_failed(msg))
                 return
-            self._dispatch_to_ui(lambda: self._on_initial_load_succeeded(table))
+            self._dispatch_to_ui(lambda t=table: self._on_initial_load_succeeded(t))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -296,6 +322,10 @@ class CurrencyConverterApp:
 
         try:
             amount = parse_amount(self.amount_var.get())
+            requested_date = parse_requested_date(
+                self.date_var.get(),
+                today=self.service.today(),
+            )
         except ValidationError as exc:
             self._clear_result()
             self.message_var.set(str(exc))
@@ -314,7 +344,7 @@ class CurrencyConverterApp:
             amount=amount,
             from_code=from_code,
             to_code=to_code,
-            requested_date=self.service.today(),
+            requested_date=requested_date,
         )
 
         self._is_loading = True
@@ -323,8 +353,13 @@ class CurrencyConverterApp:
         self.status_var.set("Выполняется запрос курсов БНМ...")
 
         def worker() -> None:
-            outcome = self.service.convert(request)
-            self._dispatch_to_ui(lambda: self._on_conversion_finished(request, outcome))
+            try:
+                outcome = self.service.convert(request)
+            except Exception as exc:
+                outcome = ErrorOutcome(message=f"Ошибка выполнения конвертации: {exc}")
+            self._dispatch_to_ui(
+                lambda req=request, out=outcome: self._on_conversion_finished(req, out)
+            )
 
         threading.Thread(target=worker, daemon=True).start()
 

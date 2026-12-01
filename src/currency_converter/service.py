@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Callable, Union
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from currency_converter.cache import RateCache
 from currency_converter.converter import convert as convert_decimal
 from currency_converter.models import (
+    FALLBACK_MAX_DAYS,
     BnmParseError,
     ConversionError,
     ConversionRequest,
@@ -21,20 +21,16 @@ from currency_converter.models import (
 )
 from currency_converter.parser import parse_bnm_xml
 from currency_converter.provider import BnmHttpProvider, RateProvider
+from currency_converter.validation import get_now, get_today
 
 
-def _default_now() -> datetime:
-    """Return current timezone-aware datetime in Europe/Chisinau or OS local zone."""
-    try:
-        tz = ZoneInfo("Europe/Chisinau")
-        return datetime.now(tz)
-    except ZoneInfoNotFoundError:
-        return datetime.now().astimezone()
-
-
-def get_today() -> date:
-    """Resolve 'today' in Europe/Chisinau if zoneinfo data exists, else OS local date."""
-    return _default_now().date()
+def _weekend_note_for_date(rate_date: date) -> str | None:
+    if rate_date.weekday() in (5, 6):
+        return (
+            "Примечание: для выбранного выходного дня курсы БНМ повторяют "
+            "значения предыдущего рабочего дня."
+        )
+    return None
 
 
 @dataclass(frozen=True)
@@ -76,7 +72,7 @@ ServiceOutcome = Union[SuccessOutcome, CacheOfferOutcome, NoRatesOutcome, ErrorO
 
 
 class CurrencyConverterService:
-    """Coordinates rate retrieval, parsing, durable caching, and conversion."""
+    """Coordinates rate retrieval, parsing, date fallback, durable caching, and conversion."""
 
     def __init__(
         self,
@@ -88,7 +84,7 @@ class CurrencyConverterService:
         self._provider: RateProvider = provider or BnmHttpProvider()
         self._cache: RateCache = cache if cache is not None else RateCache()
         self._today_fn: Callable[[], date] = today_fn or get_today
-        self._now_fn: Callable[[], datetime] = now_fn or _default_now
+        self._now_fn: Callable[[], datetime] = now_fn or get_now
 
     def today(self) -> date:
         """Return the resolved current calendar date."""
@@ -139,21 +135,24 @@ class CurrencyConverterService:
             message=f"{detail} Сохранённые курсы отсутствуют, конвертация невозможна.",
         )
 
+    def _network_unavailable(self) -> ServiceOutcome:
+        return self._unavailable_outcome(
+            reason="network_error",
+            detail="Актуальные курсы БНМ недоступны: отсутствует подключение к сети или превышено время ожидания.",
+        )
+
     def convert(self, request: ConversionRequest) -> ServiceOutcome:
-        """Fetch live rates for request.requested_date, cache on success, or offer cache."""
+        """Fetch live rates (with 10-day earlier fallback on unusable data) and convert."""
+        requested_date = request.requested_date
+        req_str = requested_date.strftime("%d.%m.%Y")
+
         try:
-            xml_text = self._provider.fetch(request.requested_date)
+            xml_text = self._provider.fetch(requested_date)
             rate_table = parse_bnm_xml(xml_text)
         except NetworkError:
-            return self._unavailable_outcome(
-                reason="network_error",
-                detail="Актуальные курсы БНМ недоступны: отсутствует подключение к сети или превышено время ожидания.",
-            )
-        except (UnusableSourceError, BnmParseError) as exc:
-            return self._unavailable_outcome(
-                reason="unusable_response",
-                detail=f"Не удалось получить пригодные курсы БНМ ({exc}).",
-            )
+            return self._network_unavailable()
+        except (UnusableSourceError, BnmParseError) as initial_exc:
+            return self._convert_with_fallback(request, str(initial_exc))
 
         self._save_cache(xml_text, rate_table.rate_date)
 
@@ -166,6 +165,53 @@ class CurrencyConverterService:
             result=result,
             rate_table=rate_table,
             source=rate_table.source,
+            weekend_note=_weekend_note_for_date(requested_date),
+        )
+
+    def _convert_with_fallback(
+        self,
+        request: ConversionRequest,
+        initial_reason: str,
+    ) -> ServiceOutcome:
+        requested_date = request.requested_date
+        req_str = requested_date.strftime("%d.%m.%Y")
+
+        for offset in range(1, FALLBACK_MAX_DAYS + 1):
+            candidate_date = requested_date - timedelta(days=offset)
+            try:
+                xml_text = self._provider.fetch(candidate_date)
+                rate_table = parse_bnm_xml(xml_text)
+            except NetworkError:
+                return self._network_unavailable()
+            except (UnusableSourceError, BnmParseError):
+                continue
+
+            self._save_cache(xml_text, rate_table.rate_date)
+            used_str = rate_table.rate_date.strftime("%d.%m.%Y")
+            status = f"fallback date used ({used_str} instead of {req_str})"
+
+            try:
+                result = convert_decimal(request, rate_table, status=status)
+            except ConversionError as exc:
+                return ErrorOutcome(message=str(exc))
+
+            return SuccessOutcome(
+                result=result,
+                rate_table=rate_table,
+                source=rate_table.source,
+                explanation=(
+                    f"Не удалось использовать курсы на {req_str} ({initial_reason}). "
+                    f"Применены ближайшие доступные курсы на {used_str}."
+                ),
+                weekend_note=_weekend_note_for_date(rate_table.rate_date),
+            )
+
+        return self._unavailable_outcome(
+            reason="fallback_exhausted",
+            detail=(
+                f"Не найдены пригодные курсы БНМ за {req_str} и предыдущие "
+                f"{FALLBACK_MAX_DAYS} календарных дней ({initial_reason})."
+            ),
         )
 
     def convert_with_cache(
@@ -206,4 +252,5 @@ class CurrencyConverterService:
                 f"Использованы сохранённые курсы БНМ на {rate_date_str} "
                 f"(загружены {fetched_str}) по вашему подтверждению."
             ),
+            weekend_note=_weekend_note_for_date(rate_table.rate_date),
         )

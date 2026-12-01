@@ -94,9 +94,9 @@ explain fallback and weekend carry-over.
 unusable date followed by a usable earlier response; verify the response date, weekend
 note, fallback status, and no-rates/cache behavior after the search window.
 
-- [ ] T015 [US4] Implement `DD.MM.YYYY` date parsing and future-date validation in `src/currency_converter/validation.py`; acceptance: real dates no later than “today” resolved by the rule in `spec.md` Assumptions are accepted and malformed or later dates are rejected, using canonical `data-model.md` `ConversionRequest.requested_date`; Spec: US4, FR-002, FR-011.
-- [ ] T016 [US4] Add earlier-date search and weekend provenance to `src/currency_converter/service.py`; acceptance: HTTP/unusable XML responses search earlier calendar days in descending order through the ten-day limit, use the first usable response with fallback status, and expose a weekend note for a selected Saturday/Sunday; Spec: US4, FR-009-FR-013.
-- [ ] T017 [US4] Add the date `ttk.Entry`, fallback explanation, and weekend note to `src/currency_converter/gui.py`; acceptance: the `DD.MM.YYYY` field defaults to “today” resolved by the rule in `spec.md` Assumptions, validates edits on input, rejects later dates, and the Russian UI shows the required fallback status/reason and weekend note; Spec: US4, FR-002, FR-009-FR-011.
+- [X] T015 [US4] Implement `DD.MM.YYYY` date parsing and future-date validation in `src/currency_converter/validation.py`; acceptance: real dates no later than “today” resolved by the rule in `spec.md` Assumptions are accepted and malformed or later dates are rejected, using canonical `data-model.md` `ConversionRequest.requested_date`; Spec: US4, FR-002, FR-011.
+- [X] T016 [US4] Add earlier-date search and weekend provenance to `src/currency_converter/service.py`; acceptance: HTTP/unusable XML responses search earlier calendar days in descending order through the ten-day limit, use the first usable response with fallback status, and expose a weekend note for a selected Saturday/Sunday; Spec: US4, FR-009-FR-013.
+- [X] T017 [US4] Add the date `ttk.Entry`, fallback explanation, and weekend note to `src/currency_converter/gui.py`; acceptance: the `DD.MM.YYYY` field defaults to “today” resolved by the rule in `spec.md` Assumptions, validates edits on input, rejects later dates, and the Russian UI shows the required fallback status/reason and weekend note; Spec: US4, FR-002, FR-009-FR-011.
 
 **Phase 1 stop condition**: Finish and deliver this implementation branch through a
 Pull Request. Antigravity stops here; Phase 2 is not part of this execution.
