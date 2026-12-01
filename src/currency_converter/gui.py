@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from decimal import Decimal, InvalidOperation
 import threading
 import tkinter as tk
 from tkinter import ttk
@@ -16,6 +15,7 @@ from currency_converter.models import (
     NetworkError,
     RateTable,
     UnusableSourceError,
+    ValidationError,
 )
 from currency_converter.service import (
     CurrencyConverterService,
@@ -23,6 +23,7 @@ from currency_converter.service import (
     ServiceOutcome,
     SuccessOutcome,
 )
+from currency_converter.validation import parse_amount
 
 _DEFAULT_CURRENCIES: list[tuple[str, str]] = [
     (BASE_CURRENCY, BASE_CURRENCY_NAME),
@@ -240,17 +241,12 @@ class CurrencyConverterApp:
         if self._is_loading:
             return
 
-        raw_amount = self.amount_var.get().strip().replace(",", ".")
         try:
-            amount = Decimal(raw_amount)
-        except InvalidOperation:
+            amount = parse_amount(self.amount_var.get())
+        except ValidationError as exc:
             self._clear_result()
-            self.message_var.set("Введите корректную положительную сумму.")
-            return
-
-        if not amount.is_finite() or amount <= 0:
-            self._clear_result()
-            self.message_var.set("Сумма должна быть положительным конечным числом.")
+            self.message_var.set(str(exc))
+            self.status_var.set("Ошибка проверки ввода.")
             return
 
         from_code = _extract_currency_code(self.from_var.get())
@@ -258,6 +254,7 @@ class CurrencyConverterApp:
         if not from_code or not to_code:
             self._clear_result()
             self.message_var.set("Выберите исходную и целевую валюты.")
+            self.status_var.set("Ошибка проверки ввода.")
             return
 
         request = ConversionRequest(

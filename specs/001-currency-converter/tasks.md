@@ -69,8 +69,8 @@ when required inputs are present.
 each invalid amount from `spec.md`; verify valid values convert and invalid values
 produce a Russian error with no result.
 
-- [ ] T010 [US2] Implement amount parsing and validation in `src/currency_converter/validation.py`; acceptance: finite positive decimal input with one `.` or `,` is accepted, invalid and over-limit input is rejected, and canonical constraints are taken from `data-model.md` `ConversionRequest.amount`; Spec: US2, FR-006.
-- [ ] T011 [US2] Connect validation and form-state rules in `src/currency_converter/gui.py`; acceptance: empty/non-numeric/negative/zero/NaN/infinity/over-limit values show a Russian error with no conversion, and Convert is disabled until amount and both currencies are selected; Spec: US2, FR-003, FR-006-FR-008.
+- [X] T010 [US2] Implement amount parsing and validation in `src/currency_converter/validation.py`; acceptance: finite positive decimal input with one `.` or `,` is accepted, invalid and over-limit input is rejected, and canonical constraints are taken from `data-model.md` `ConversionRequest.amount`; Spec: US2, FR-006.
+- [X] T011 [US2] Connect validation and form-state rules in `src/currency_converter/gui.py`; acceptance: empty/non-numeric/negative/zero/NaN/infinity/over-limit values show a Russian error with no conversion, and Convert is disabled until amount and both currencies are selected; Spec: US2, FR-003, FR-006-FR-008.
 
 ### User Story 3 — Continue safely with saved rates (P1)
 
