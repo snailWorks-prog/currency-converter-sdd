@@ -87,4 +87,4 @@ Every specification, plan, task set, implementation review, and Pull Request MUS
 checked for compliance. Any conflict MUST be resolved by amending the relevant
 specification or constitution through its governing process before proceeding.
 
-**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): confirm original adoption date | **Last Amended**: 2026-12-01
+**Version**: 1.0.0 | **Ratified**: 2026-12-01
