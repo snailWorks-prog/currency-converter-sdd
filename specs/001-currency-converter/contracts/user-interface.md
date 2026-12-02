@@ -52,3 +52,38 @@ behavior.
 Errors, unusable responses, absent cache, or invalid input never close the window.
 During fetching, the interface remains responsive; worker results are applied on the
 Tk main thread.
+
+## Visual design
+
+Non-functional desktop presentation guidance for `src/currency_converter/gui.py`
+(existing behavioral requirements above remain unchanged):
+
+- **Theme and palette**: Start from the `ttk` `"clam"` theme customized via
+  `ttk.Style`. Use a light palette: window background `#F3F5F9`, card surface
+  `#FFFFFF`, border `#DDE2EA`, primary text `#1B2330`, muted text `#6B7488`, primary
+  accent `#3B6BFF` (`#2F58D6` hover, `#2748B5` pressed), success `#1E9E6A`, warning
+  `#B7791F`, and error `#D64545`.
+- **Typography**: Use `Segoe UI` with fallback to the platform sans-serif family.
+  Title `18` bold, labels and detail text `10`, inputs `12`, converted result amount
+  `28` bold; no UI font smaller than `10`.
+- **Layout and cards**: Single centered column with `24 px` outer padding and `16 px`
+  vertical spacing between blocks:
+  1. Title (`Конвертер валют`) and muted subtitle (`Национальный банк Молдовы (BNM)`).
+  2. Input card (`#FFFFFF` with `#DDE2EA` border): amount field with label above it;
+     source and target read-only currency selectors side by side with labels above
+     them (`CODE — Name` display); rate-date `ttk.Entry` with muted `ДД.ММ.ГГГГ` hint.
+  3. Full-width accent Convert button (~`44 px` height, bold text, visibly muted when
+     disabled).
+  4. Result card (`#FFFFFF` with `#DDE2EA` border): neutral placeholder before the
+     first conversion; large converted amount with target currency code, one muted
+     summary line with effective rate, rate date, and source name, a colored status
+     badge (`live` in success color; `cached` / `fallback` in warning color), and a
+     muted weekend carry-over note underneath when applicable. Validation and
+     unavailable-rate errors appear in an error-colored banner.
+- **Keyboard, sizing, and startup**: Visible focus indicators on inputs and buttons,
+  logical visual Tab order, and `Enter` in the amount field activating Convert when
+  enabled. Set a minimum window size preventing clipping, allow horizontal resizing
+  with centered content and stretching inputs, start at a fixed centered size, enable
+  Windows DPI awareness when available, and bring the window to the foreground once
+  at startup.
+
