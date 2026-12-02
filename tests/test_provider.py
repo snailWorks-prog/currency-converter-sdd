@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from datetime import date
+from email.message import Message
 import http.client
 import urllib.error
 
 import pytest
 
-from currency_converter.models import NetworkError
+from currency_converter.models import NetworkError, UnusableSourceError
 from currency_converter.provider import BnmHttpProvider
 
 
@@ -78,4 +79,37 @@ def test_provider_maps_network_failures_to_network_error(
 
     provider = BnmHttpProvider()
     with pytest.raises(NetworkError):
+        provider.fetch(date(2026, 11, 27))
+
+
+@pytest.mark.parametrize("status_code", [404, 500, 503])
+def test_provider_maps_http_errors_to_unusable_source_error(
+    monkeypatch: pytest.MonkeyPatch, status_code: int
+) -> None:
+    def fake_urlopen(request: object, timeout: float = 0) -> object:
+        raise urllib.error.HTTPError(
+            "https://www.bnm.md/en/official_exchange_rates?get_xml=1&date=27.11.2026",
+            status_code,
+            "HTTP Error",
+            Message(),
+            None,
+        )
+
+    monkeypatch.setattr("currency_converter.provider.urllib.request.urlopen", fake_urlopen)
+
+    provider = BnmHttpProvider()
+    with pytest.raises(UnusableSourceError):
+        provider.fetch(date(2026, 11, 27))
+
+
+def test_provider_maps_decode_error_to_unusable_source_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fake_urlopen(request: object, timeout: float = 0) -> _FakeResponse:
+        return _FakeResponse(b"\xff\xfe", charset="utf-8")
+
+    monkeypatch.setattr("currency_converter.provider.urllib.request.urlopen", fake_urlopen)
+
+    provider = BnmHttpProvider()
+    with pytest.raises(UnusableSourceError):
         provider.fetch(date(2026, 11, 27))

@@ -145,9 +145,9 @@ offer behavior, network failure handling, and preservation of the last good cach
 usable response selection, valid date bounds, weekend handling, and exhausted-window
 behavior.
 
-- [ ] T028 [US4] Cover date validation in `tests/test_validation.py`; acceptance: valid real dates no later than “today” resolved by the rule in `spec.md` Assumptions pass and malformed, impossible, and later dates fail; Spec: US4, FR-002.
-- [ ] T029 [US4] Cover provider HTTP errors in `tests/test_provider.py`; acceptance: mocked HTTP 404 and other HTTP errors become typed unusable-response outcomes without opening a real connection; Spec: US4, FR-004, FR-011.
-- [ ] T030 [US4] Cover fallback sequencing in `tests/test_service.py`; acceptance: fake responses verify descending search up to 10 earlier calendar days for 404, empty, malformed, missing or invalid Date, no-Valute, and Valute-with-no-usable-entry cases, weekend/holiday response date and note, fallback status, and cache/no-rates outcome when exhausted; Spec: US4, FR-009-FR-013, SC-005, SC-007.
+- [X] T028 [US4] Cover date validation in `tests/test_validation.py`; acceptance: valid real dates no later than “today” resolved by the rule in `spec.md` Assumptions pass and malformed, impossible, and later dates fail; Spec: US4, FR-002.
+- [X] T029 [US4] Cover provider HTTP errors in `tests/test_provider.py`; acceptance: mocked HTTP 404 and other HTTP errors become typed unusable-response outcomes without opening a real connection; Spec: US4, FR-004, FR-011.
+- [X] T030 [US4] Cover fallback sequencing in `tests/test_service.py`; acceptance: fake responses verify descending search up to 10 earlier calendar days for 404, empty, malformed, missing or invalid Date, no-Valute, and Valute-with-no-usable-entry cases, weekend/holiday response date and note, fallback status, and cache/no-rates outcome when exhausted; Spec: US4, FR-009-FR-013, SC-005, SC-007.
 
 ### Test-Stage Documentation
 
