@@ -40,8 +40,8 @@ application runs end to end.
 
 ### Setup and Shared Model
 
-- [ ] T001 Create the package entry namespace in `src/currency_converter/__init__.py`; acceptance: `currency_converter` is importable from the `src` layout without importing GUI or network modules; Spec: FR-001, FR-015.
-- [ ] T002 [P] Define all dataclasses in `src/currency_converter/models.py`; use the canonical `data-model.md` field definition for each of `Rate.code`, `Rate.nominal`, and `Rate.value`; `RateTable.rate_date`, `RateTable.rates`, and `RateTable.source`; `ConversionRequest.amount`, `ConversionRequest.from_code`, `ConversionRequest.to_code`, and `ConversionRequest.requested_date`; `ConversionResult.amount`, `ConversionResult.rate`, `ConversionResult.rate_date`, and `ConversionResult.status`; and `SavedRateResponse.response_xml`, `SavedRateResponse.fetched_at`, and `SavedRateResponse.rate_date`; acceptance: constructors expose these typed fields and model defaults/constants agree with the data model; Spec: US1-US4, FR-005, FR-008-FR-014.
+- [X] T001 Create the package entry namespace in `src/currency_converter/__init__.py`; acceptance: `currency_converter` is importable from the `src` layout without importing GUI or network modules; Spec: FR-001, FR-015.
+- [X] T002 [P] Define all dataclasses in `src/currency_converter/models.py`; use the canonical `data-model.md` field definition for each of `Rate.code`, `Rate.nominal`, and `Rate.value`; `RateTable.rate_date`, `RateTable.rates`, and `RateTable.source`; `ConversionRequest.amount`, `ConversionRequest.from_code`, `ConversionRequest.to_code`, and `ConversionRequest.requested_date`; `ConversionResult.amount`, `ConversionResult.rate`, `ConversionResult.rate_date`, and `ConversionResult.status`; and `SavedRateResponse.response_xml`, `SavedRateResponse.fetched_at`, and `SavedRateResponse.rate_date`; acceptance: constructors expose these typed fields and model defaults/constants agree with the data model; Spec: US1-US4, FR-005, FR-008-FR-014.
 
 ### User Story 1 — Convert currencies (P1)
 
@@ -52,13 +52,13 @@ cross-rates, and display amount and provenance.
 both directions, including MDL and a currency with `Nominal != 1`; verify rounded
 amount, effective rate, response date, and BNM source are displayed.
 
-- [ ] T003 [P] [US1] Parse valid `ValCurs` XML into `RateTable` in `src/currency_converter/parser.py`; acceptance: valid BNM fields and response date produce a usable rate table, while empty body, malformed XML, invalid/missing date, missing root, and no usable `Valute` entries produce a typed parse error; Spec: US1, FR-004-FR-005.
-- [ ] T004 [P] [US1] Implement decimal conversion in `src/currency_converter/converter.py`; acceptance: MDL rate 1, same-currency rate 1, foreign cross-rate through MDL, `Value / Nominal`, and two-place `ROUND_HALF_UP` amount rounding follow `data-model.md`; Spec: US1, FR-005, FR-007-FR-008.
-- [ ] T005 [P] [US1] Implement the `RateProvider` interface and `BnmHttpProvider` in `src/currency_converter/provider.py`; acceptance: the provider requests the specified BNM XML URL with `Mozilla/5.0` and a 5-second timeout and distinguishes HTTP errors from network failures; Spec: US1, FR-004.
-- [ ] T006 [US1] Implement requested-date live fetch and conversion orchestration in `src/currency_converter/service.py`; acceptance: a valid requested-date response is parsed, converted, and returned with `live` status and the response `Date`; Spec: US1, FR-005, FR-008-FR-009.
-- [ ] T007 [US1] Build the initial Russian Tkinter interface and asynchronous rate loading in `src/currency_converter/gui.py`; acceptance: amount, source/target selectors, Convert action, and result area support a live conversion without blocking Tk, Convert is disabled while fetching, and the result shows amount, effective rate, rate date, source, and `live`; Spec: US1, FR-001-FR-003, FR-009.
-- [ ] T008 [US1] Add the application entry point in `src/currency_converter/__main__.py`; acceptance: `PYTHONPATH=src python -m currency_converter` opens the Tk window; Spec: US1, FR-001.
-- [ ] T009 [US1] Document Python setup and application launch in `README.md`; acceptance: README gives Python 3.11+ prerequisites, Tk check, and a working launch command without installing a runtime package; Spec: US1, FR-001, FR-015.
+- [X] T003 [P] [US1] Parse valid `ValCurs` XML into `RateTable` in `src/currency_converter/parser.py`; acceptance: valid BNM fields and response date produce a usable rate table, while empty body, malformed XML, invalid/missing date, missing root, and no usable `Valute` entries produce a typed parse error; Spec: US1, FR-004-FR-005.
+- [X] T004 [P] [US1] Implement decimal conversion in `src/currency_converter/converter.py`; acceptance: MDL rate 1, same-currency rate 1, foreign cross-rate through MDL, `Value / Nominal`, and two-place `ROUND_HALF_UP` amount rounding follow `data-model.md`; Spec: US1, FR-005, FR-007-FR-008.
+- [X] T005 [P] [US1] Implement the `RateProvider` interface and `BnmHttpProvider` in `src/currency_converter/provider.py`; acceptance: the provider requests the specified BNM XML URL with `Mozilla/5.0` and a 5-second timeout and distinguishes HTTP errors from network failures; Spec: US1, FR-004.
+- [X] T006 [US1] Implement requested-date live fetch and conversion orchestration in `src/currency_converter/service.py`; acceptance: a valid requested-date response is parsed, converted, and returned with `live` status and the response `Date`; Spec: US1, FR-005, FR-008-FR-009.
+- [X] T007 [US1] Build the initial Russian Tkinter interface and asynchronous rate loading in `src/currency_converter/gui.py`; acceptance: amount, source/target selectors, Convert action, and result area support a live conversion without blocking Tk, Convert is disabled while fetching, and the result shows amount, effective rate, rate date, source, and `live`; Spec: US1, FR-001-FR-003, FR-009.
+- [X] T008 [US1] Add the application entry point in `src/currency_converter/__main__.py`; acceptance: `PYTHONPATH=src python -m currency_converter` opens the Tk window; Spec: US1, FR-001.
+- [X] T009 [US1] Document Python setup and application launch in `README.md`; acceptance: README gives Python 3.11+ prerequisites, Tk check, and a working launch command without installing a runtime package; Spec: US1, FR-001, FR-015.
 
 ### User Story 2 — Validate amounts and explain errors (P1)
 
@@ -69,8 +69,8 @@ when required inputs are present.
 each invalid amount from `spec.md`; verify valid values convert and invalid values
 produce a Russian error with no result.
 
-- [ ] T010 [US2] Implement amount parsing and validation in `src/currency_converter/validation.py`; acceptance: finite positive decimal input with one `.` or `,` is accepted, invalid and over-limit input is rejected, and canonical constraints are taken from `data-model.md` `ConversionRequest.amount`; Spec: US2, FR-006.
-- [ ] T011 [US2] Connect validation and form-state rules in `src/currency_converter/gui.py`; acceptance: empty/non-numeric/negative/zero/NaN/infinity/over-limit values show a Russian error with no conversion, and Convert is disabled until amount and both currencies are selected; Spec: US2, FR-003, FR-006-FR-008.
+- [X] T010 [US2] Implement amount parsing and validation in `src/currency_converter/validation.py`; acceptance: finite positive decimal input with one `.` or `,` is accepted, invalid and over-limit input is rejected, and canonical constraints are taken from `data-model.md` `ConversionRequest.amount`; Spec: US2, FR-006.
+- [X] T011 [US2] Connect validation and form-state rules in `src/currency_converter/gui.py`; acceptance: empty/non-numeric/negative/zero/NaN/infinity/over-limit values show a Russian error with no conversion, and Convert is disabled until amount and both currencies are selected; Spec: US2, FR-003, FR-006-FR-008.
 
 ### User Story 3 — Continue safely with saved rates (P1)
 
@@ -81,9 +81,9 @@ cache use after network failure.
 rates, and verify conversion and original rate/fetch dates; separately verify that
 network failure without cache leaves the app open and shows no conversion.
 
-- [ ] T012 [US3] Implement the local JSON cache in `src/currency_converter/cache.py`; acceptance: cache location follows `plan.md`, writes use a same-directory temporary file and atomic replace, corrupt/unreadable content loads as absent, and canonical field definitions are used for `SavedRateResponse.response_xml`, `SavedRateResponse.fetched_at`, and `SavedRateResponse.rate_date` in `data-model.md`; Spec: US3, FR-014.
-- [ ] T013 [US3] Integrate startup cache loading, successful-response persistence, and typed network-failure outcomes in `src/currency_converter/service.py`; acceptance: only parsed successful responses replace the cache and a network failure returns an explicit cache-offer or no-rates outcome without terminating the application; Spec: US3, FR-012-FR-014.
-- [ ] T014 [US3] Add cache acceptance and no-rates handling in `src/currency_converter/gui.py`; acceptance: the Russian UI identifies saved rate date and fetch date, uses cache only after acceptance with `cached (fetched on <date>)` status, and otherwise shows no result while staying open; Spec: US3, FR-009, FR-012-FR-014.
+- [X] T012 [US3] Implement the local JSON cache in `src/currency_converter/cache.py`; acceptance: cache location follows `plan.md`, writes use a same-directory temporary file and atomic replace, corrupt/unreadable content loads as absent, and canonical field definitions are used for `SavedRateResponse.response_xml`, `SavedRateResponse.fetched_at`, and `SavedRateResponse.rate_date` in `data-model.md`; Spec: US3, FR-014.
+- [X] T013 [US3] Integrate startup cache loading, successful-response persistence, and typed network-failure outcomes in `src/currency_converter/service.py`; acceptance: only parsed successful responses replace the cache and a network failure returns an explicit cache-offer or no-rates outcome without terminating the application; Spec: US3, FR-012-FR-014.
+- [X] T014 [US3] Add cache acceptance and no-rates handling in `src/currency_converter/gui.py`; acceptance: the Russian UI identifies saved rate date and fetch date, uses cache only after acceptance with `cached (fetched on <date>)` status, and otherwise shows no result while staying open; Spec: US3, FR-009, FR-012-FR-014.
 
 ### User Story 4 — Choose a date and understand fallbacks (P2)
 
@@ -94,9 +94,9 @@ explain fallback and weekend carry-over.
 unusable date followed by a usable earlier response; verify the response date, weekend
 note, fallback status, and no-rates/cache behavior after the search window.
 
-- [ ] T015 [US4] Implement `DD.MM.YYYY` date parsing and future-date validation in `src/currency_converter/validation.py`; acceptance: real dates no later than “today” resolved by the rule in `spec.md` Assumptions are accepted and malformed or later dates are rejected, using canonical `data-model.md` `ConversionRequest.requested_date`; Spec: US4, FR-002, FR-011.
-- [ ] T016 [US4] Add earlier-date search and weekend provenance to `src/currency_converter/service.py`; acceptance: HTTP/unusable XML responses search earlier calendar days in descending order through the ten-day limit, use the first usable response with fallback status, and expose a weekend note for a selected Saturday/Sunday; Spec: US4, FR-009-FR-013.
-- [ ] T017 [US4] Add the date `ttk.Entry`, fallback explanation, and weekend note to `src/currency_converter/gui.py`; acceptance: the `DD.MM.YYYY` field defaults to “today” resolved by the rule in `spec.md` Assumptions, validates edits on input, rejects later dates, and the Russian UI shows the required fallback status/reason and weekend note; Spec: US4, FR-002, FR-009-FR-011.
+- [X] T015 [US4] Implement `DD.MM.YYYY` date parsing and future-date validation in `src/currency_converter/validation.py`; acceptance: real dates no later than “today” resolved by the rule in `spec.md` Assumptions are accepted and malformed or later dates are rejected, using canonical `data-model.md` `ConversionRequest.requested_date`; Spec: US4, FR-002, FR-011.
+- [X] T016 [US4] Add earlier-date search and weekend provenance to `src/currency_converter/service.py`; acceptance: HTTP/unusable XML responses search earlier calendar days in descending order through the ten-day limit, use the first usable response with fallback status, and expose a weekend note for a selected Saturday/Sunday; Spec: US4, FR-009-FR-013.
+- [X] T017 [US4] Add the date `ttk.Entry`, fallback explanation, and weekend note to `src/currency_converter/gui.py`; acceptance: the `DD.MM.YYYY` field defaults to “today” resolved by the rule in `spec.md` Assumptions, validates edits on input, rejects later dates, and the Russian UI shows the required fallback status/reason and weekend note; Spec: US4, FR-002, FR-009-FR-011.
 
 **Phase 1 stop condition**: Finish and deliver this implementation branch through a
 Pull Request. Antigravity stops here; Phase 2 is not part of this execution.
