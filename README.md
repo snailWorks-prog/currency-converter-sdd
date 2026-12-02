@@ -30,3 +30,20 @@ $env:PYTHONPATH="src"; python -m currency_converter
 ```bash
 PYTHONPATH=src python -m currency_converter
 ```
+
+## Тестирование (офлайн)
+
+Для запуска модульных тестов установите единственную dev-зависимость (`pytest`):
+
+```powershell
+python -m pip install -r requirements-dev.txt
+```
+
+Запуск полного набора офлайн-тестов из корневого каталога репозитория:
+
+```powershell
+python -m pytest
+```
+
+Тесты используют локальные фикстуры в `tests/fixtures/`, временные каталоги и фиктивные провайдеры без обращения к сети и без запуска GUI.
+
