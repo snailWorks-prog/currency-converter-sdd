@@ -120,24 +120,24 @@ merged. Do not change the stage order or use the real BNM network in tests.
 **Independent test criteria**: Offline tests parse valid samples and verify forward,
 reverse, same-currency, MDL, cross-rate, nominal, date, and rounding behavior.
 
-- [ ] T022 [P] [US1] Cover valid and unusable XML in `tests/test_parser.py`; acceptance: weekday, weekend, and holiday fixtures parse, while synthetic empty, malformed, missing-date, no-root, no-Valute, and unusable-entry XML raise the specified typed errors; Spec: US1, FR-004-FR-005, FR-010.
-- [ ] T023 [P] [US1] Cover conversion arithmetic in `tests/test_converter.py`; acceptance: offline cases verify round trips in both starting directions using the first conversion's displayed two-decimal result for 10.00, 123.45, and 10,000.00 across MDL↔EUR and EUR↔USD within 0.005 × (1 + r), where r is the return rate in units of A per one unit of B (within 0.01 when r <= 1), plus same currency, MDL as source and target, foreign cross-rates, `Nominal != 1`, and half-up rounding; Spec: US1, FR-005, FR-007-FR-008, SC-003.
+- [X] T022 [P] [US1] Cover valid and unusable XML in `tests/test_parser.py`; acceptance: weekday, weekend, and holiday fixtures parse, while synthetic empty, malformed, missing-date, no-root, no-Valute, and unusable-entry XML raise the specified typed errors; Spec: US1, FR-004-FR-005, FR-010.
+- [X] T023 [P] [US1] Cover conversion arithmetic in `tests/test_converter.py`; acceptance: offline cases verify round trips in both starting directions using the first conversion's displayed two-decimal result for 10.00, 123.45, and 10,000.00 across MDL↔EUR and EUR↔USD within 0.005 × (1 + r), where r is the return rate in units of A per one unit of B (within 0.01 when r <= 1), plus same currency, MDL as source and target, foreign cross-rates, `Nominal != 1`, and half-up rounding; Spec: US1, FR-005, FR-007-FR-008, SC-003.
 
 ### User Story 2 — Amount validation tests (P1)
 
 **Independent test criteria**: Offline unit cases exercise every accepted/rejected
 amount form and the upper boundary.
 
-- [ ] T024 [P] [US2] Cover amount validation in `tests/test_validation.py`; acceptance: dot/comma decimals and the maximum pass while empty, text, mixed/grouping separators, negative, zero, NaN, infinity, and above-maximum amounts fail; Spec: US2, FR-006.
+- [X] T024 [P] [US2] Cover amount validation in `tests/test_validation.py`; acceptance: dot/comma decimals and the maximum pass while empty, text, mixed/grouping separators, negative, zero, NaN, infinity, and above-maximum amounts fail; Spec: US2, FR-006.
 
 ### User Story 3 — Cache and network-failure tests (P1)
 
 **Independent test criteria**: Offline tests prove restart persistence, explicit cache
 offer behavior, network failure handling, and preservation of the last good cache.
 
-- [ ] T025 [P] [US3] Cover persistence and atomicity in `tests/test_cache.py`; acceptance: tests verify atomic replacement, cache reload with dates, and corrupt/unreadable cache treated as absent; Spec: US3, FR-014, SC-006.
-- [ ] T026 [P] [US3] Cover provider network failures in `tests/test_provider.py`; acceptance: mocked transport/network failures become the typed network outcome without opening a real connection; Spec: US3, FR-012.
-- [ ] T027 [P] [US3] Cover service cache decisions in `tests/test_service.py`; acceptance: faked network failure with and without cache yields an offer or no-rates outcome, cached conversion requires explicit acceptance with original provenance, and failed parsing leaves the last successful cache unchanged; Spec: US3, FR-009, FR-012-FR-014, SC-002, SC-006.
+- [X] T025 [P] [US3] Cover persistence and atomicity in `tests/test_cache.py`; acceptance: tests verify atomic replacement, cache reload with dates, and corrupt/unreadable cache treated as absent; Spec: US3, FR-014, SC-006.
+- [X] T026 [P] [US3] Cover provider network failures in `tests/test_provider.py`; acceptance: mocked transport/network failures become the typed network outcome without opening a real connection; Spec: US3, FR-012.
+- [X] T027 [P] [US3] Cover service cache decisions in `tests/test_service.py`; acceptance: faked network failure with and without cache yields an offer or no-rates outcome, cached conversion requires explicit acceptance with original provenance, and failed parsing leaves the last successful cache unchanged; Spec: US3, FR-009, FR-012-FR-014, SC-002, SC-006.
 
 ### User Story 4 — Date fallback tests (P2)
 
