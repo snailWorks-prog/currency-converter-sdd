@@ -121,7 +121,7 @@ merged. Do not change the stage order or use the real BNM network in tests.
 reverse, same-currency, MDL, cross-rate, nominal, date, and rounding behavior.
 
 - [ ] T022 [P] [US1] Cover valid and unusable XML in `tests/test_parser.py`; acceptance: weekday, weekend, and holiday fixtures parse, while synthetic empty, malformed, missing-date, no-root, no-Valute, and unusable-entry XML raise the specified typed errors; Spec: US1, FR-004-FR-005, FR-010.
-- [ ] T023 [P] [US1] Cover conversion arithmetic in `tests/test_converter.py`; acceptance: offline cases verify round trips using the first conversion's displayed two-decimal result for 10.00, 123.45, and 10,000.00 across MDL↔EUR and EUR↔USD within 0.01, plus same currency, MDL as source and target, foreign cross-rates, `Nominal != 1`, and half-up rounding; Spec: US1, FR-005, FR-007-FR-008, SC-003.
+- [ ] T023 [P] [US1] Cover conversion arithmetic in `tests/test_converter.py`; acceptance: offline cases verify round trips in both starting directions using the first conversion's displayed two-decimal result for 10.00, 123.45, and 10,000.00 across MDL↔EUR and EUR↔USD within 0.005 × (1 + r), where r is the return rate in units of A per one unit of B (within 0.01 when r <= 1), plus same currency, MDL as source and target, foreign cross-rates, `Nominal != 1`, and half-up rounding; Spec: US1, FR-005, FR-007-FR-008, SC-003.
 
 ### User Story 2 — Amount validation tests (P1)
 

@@ -30,7 +30,9 @@ source.
    decimals, the response rate date, and Национальный банк Молдовы (BNM) as the source.
 2. **Given** a usable rate set, **When** I convert from currency A to B and then use
    the displayed result to convert from B to A, **Then** for typical amounts the
-   returned value differs from the original by no more than 0.01 due to rounding.
+   returned value differs from the original by no more than 0.005 × (1 + r) due to
+   rounding, where r is the number of units of A obtained for one unit of B at the
+   rate used (within 0.01 when r <= 1).
 3. **Given** the same source and target currency, **When** I convert a valid amount,
    **Then** the result equals the entered amount rounded half-up to two decimal places,
    the effective rate is 1, and no error is shown.
@@ -250,8 +252,12 @@ messages.
 - **SC-002**: Disabling the network does not close or crash the application; users with
   a saved response can accept and use it after restarting the application offline.
 - **SC-003**: For each amount (10.00, 123.45, and 10,000.00) and currency pair
-  (MDL↔EUR and EUR↔USD), converting from A to B and then converting the displayed
-  two-decimal result from B back to A returns an amount within 0.01 of the original.
+  (MDL↔EUR and EUR↔USD), in both starting directions, converting from A to B and then
+  converting the displayed two-decimal result from B back to A returns an amount whose
+  absolute difference from the original does not exceed 0.005 × (1 + r), where r is
+  the number of units of A obtained for one unit of B at the rate used (for r <= 1 this
+  is within 0.01). Rounding of the intermediate amount to two decimal places is
+  amplified by the return rate when converting back to A.
 - **SC-004**: Every specified invalid input yields a clear Russian-language error and
   no conversion result.
 - **SC-005**: Every displayed conversion identifies its amount, rate date, source, and
