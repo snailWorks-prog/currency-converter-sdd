@@ -151,7 +151,7 @@ behavior.
 
 ### Test-Stage Documentation
 
-- [ ] T031 [P] Extend `README.md` with the single test command `python -m pytest`; acceptance: setup, run, and test instructions are distinct and the documented command runs the complete offline suite from the repository root; Spec: FR-015.
+- [X] T031 [P] Extend `README.md` with the single test command `python -m pytest`; acceptance: setup, run, and test instructions are distinct and the documented command runs the complete offline suite from the repository root; Spec: FR-015.
 
 **Phase 2 gate**: Run `python -m pytest` with network access unnecessary, resolve failures,
 then deliver the test branch through its own Pull Request.
