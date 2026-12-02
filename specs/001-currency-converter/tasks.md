@@ -110,10 +110,10 @@ merged. Do not change the stage order or use the real BNM network in tests.
 
 ### Test Infrastructure
 
-- [ ] T018 [P] Configure the `src` import path in `pytest.ini`; acceptance: `pytest.ini` configures imports from `src`; after T022 creates test modules, `python -m pytest --collect-only` discovers tests and imports `currency_converter` from `src`; Spec: FR-015.
-- [ ] T019 [P] Declare pytest as the only development dependency in `requirements-dev.txt`; acceptance: installing this file provides pytest and does not add a runtime dependency; Spec: FR-015.
-- [ ] T020 [P] Add shared offline fixtures/helpers in `tests/conftest.py`; acceptance: tests can construct isolated temporary cache paths and fake providers without making live network calls; Spec: FR-015.
-- [ ] T021 [P] Copy `docs/samples/bnm-weekday.xml`, `docs/samples/bnm-weekend.xml`, and `docs/samples/bnm-holiday.xml` to `tests/fixtures/bnm-weekday.xml`, `tests/fixtures/bnm-weekend.xml`, and `tests/fixtures/bnm-holiday.xml`; acceptance: all three local fixtures match their source samples and are available without network access; Spec: US1, US4, FR-004-FR-005, FR-010.
+- [X] T018 [P] Configure the `src` import path in `pytest.ini`; acceptance: `pytest.ini` configures imports from `src`; after T022 creates test modules, `python -m pytest --collect-only` discovers tests and imports `currency_converter` from `src`; Spec: FR-015.
+- [X] T019 [P] Declare pytest as the only development dependency in `requirements-dev.txt`; acceptance: installing this file provides pytest and does not add a runtime dependency; Spec: FR-015.
+- [X] T020 [P] Add shared offline fixtures/helpers in `tests/conftest.py`; acceptance: tests can construct isolated temporary cache paths and fake providers without making live network calls; Spec: FR-015.
+- [X] T021 [P] Copy `docs/samples/bnm-weekday.xml`, `docs/samples/bnm-weekend.xml`, and `docs/samples/bnm-holiday.xml` to `tests/fixtures/bnm-weekday.xml`, `tests/fixtures/bnm-weekend.xml`, and `tests/fixtures/bnm-holiday.xml`; acceptance: all three local fixtures match their source samples and are available without network access; Spec: US1, US4, FR-004-FR-005, FR-010.
 
 ### User Story 1 — Conversion and BNM parsing tests (P1)
 
